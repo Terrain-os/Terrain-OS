@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b10">
+<meta name="description" content="Mein OS – eine Handy-Oberfläche als Browser-Vorschau mit Einrichtung beim ersten Start.">
+<title>Mein OS</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-wand="mitternacht">
+
+<!-- ================= Einrichtung beim ersten Start ================= -->
+<!-- Diese Einrichtung ist eine Nachbildung im Browser. Sie startet kein Gerät. -->
+<div class="boot" id="boot" hidden>
+
+  <header class="boot-kopf">
+    <button class="boot-zurueck" id="bootZurueck" hidden>‹ Zurück</button>
+    <div class="boot-schritte" id="bootSchritte"></div>
+    <div class="boot-marke">Mein OS</div>
+  </header>
+
+  <main class="boot-inhalt" id="bootInhalt">
+
+    <!-- Begrüßung -->
+    <section class="schritt" data-schritt="0">
+      <div class="willkommen-zeichen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+          <rect x="6" y="2.5" width="12" height="19" rx="3"></rect>
+          <path d="M10.5 18.5h3"></path>
+        </svg>
+      </div>
+      <h1 class="boot-titel">Willkommen</h1>
+      <p class="boot-text">
+        Hier richtest du dein System zum ersten Mal ein. Es kommen drei Schritte:
+        Sprache, Name und PIN. Alles lässt sich später wiederholen.
+      </p>
+      <p class="hinweis-schild">Browser-Vorschau – es startet kein echtes Betriebssystem</p>
+      <button class="text-knopf" id="dateienOeffnen">Alle Projektdateien ansehen ›</button>
+    </section>
+
+    <!-- Schritt 1: Sprache -->
+    <section class="schritt" data-schritt="1" hidden>
+      <h1 class="boot-titel">Sprache</h1>
+      <p class="boot-text">Wähle die Sprache für dein System. Ohne Auswahl geht es nicht weiter.</p>
+      <input class="feld" id="spracheSuche" type="search" placeholder="Sprache suchen" autocomplete="off">
+      <div class="sprache-liste" id="spracheListe"></div>
+    </section>
+
+    <!-- Schritt 2: Name -->
+    <section class="schritt" data-schritt="2" hidden>
+      <h1 class="boot-titel">Dein Name</h1>
+      <p class="boot-text">Wie soll das System dich nennen? Du kannst diesen Schritt auch überspringen.</p>
+      <input class="feld" id="feldName" type="text" maxlength="32" placeholder="Name eingeben" autocomplete="off">
+      <p class="hinweis-schild">Wird nur lokal in diesem Browser gespeichert</p>
+    </section>
+
+    <!-- Schritt 3: PIN -->
+    <section class="schritt" data-schritt="3" hidden>
+      <h1 class="boot-titel">PIN</h1>
+      <p class="boot-text">Lege eine PIN für die Anmeldung fest. Du kannst diesen Schritt auch überspringen.</p>
+      <input class="feld feld-pin" id="feldPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN eingeben" autocomplete="off">
+      <p class="hinweis-schild">In dieser Vorschau wird die PIN nicht gespeichert</p>
+    </section>
+
+    <!-- Schritt 4: Fertig -->
+    <section class="schritt" data-schritt="4" hidden>
+      <div class="fertig-zeichen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4.5 12.5l5 5 10-11"></path>
+        </svg>
+      </div>
+      <h1 class="boot-titel">Fertig</h1>
+      <p class="boot-text">Die Einrichtung ist abgeschlossen. Du kannst sie jederzeit in den Einstellungen wiederholen.</p>
+      <div class="zusammenfassung" id="zusammenfassung"></div>
+    </section>
+
+    <!-- Dateiansicht, liegt über der Einrichtung -->
+    <div class="dateien-ebene" id="dateienEbene" hidden>
+      <button class="datei-zurueck" id="dateienZurueck">‹ Zurück zur Einrichtung</button>
+      <h1 class="boot-titel klein">Projektdateien</h1>
+      <p class="boot-text">Alle Dateien, aus denen dieses Projekt besteht. Antippen, um den Inhalt zu lesen.</p>
+      <p class="hinweis-schild">Nur Projektdateien – kein Zugriff auf dein Gerät</p>
+
+      <div class="datei-liste" id="dateiListe"></div>
+
+      <div class="datei-ansicht" id="dateiAnsicht" hidden>
+        <button class="datei-zurueck" id="dateiZurueck">‹ Alle Dateien</button>
+        <div class="datei-kopf">
+          <span id="dateiName"></span>
+          <span class="datei-meta" id="dateiMeta"></span>
+        </div>
+        <pre id="dateiInhalt"></pre>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="boot-fuss">
+    <button class="knopf knopf-leise" id="bootSpate" hidden>Später</button>
+    <button class="knopf knopf-akzent" id="bootWeiter">Weiter</button>
+  </footer>
+
+</div>
+
+<!-- ================= Handy-Oberfläche ================= -->
+<div class="handy" id="handy">
+
+  <div class="status">
+    <span id="statusZeit">9:41</span>
+    <div class="status-rechts">
+      <div class="balken"><i></i><i></i><i></i><i></i></div>
+      <div class="akku"></div>
+    </div>
+  </div>
+
+  <div class="uhr-bereich">
+    <div class="uhr" id="uhr">9:41</div>
+    <div class="datum" id="datum">Mittwoch, 23. Dezember</div>
+  </div>
+
+  <div class="apps">
+
+    <button class="app" data-app="telefon" data-name="Telefon">
+      <div class="symbol f-telefon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
+        </svg>
+      </div>
+      <span class="app-name">Telefon</span>
+    </button>
+
+    <button class="app" data-app="nachrichten" data-name="Nachrichten">
+      <div class="symbol f-nachricht">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
+        </svg>
+      </div>
+      <span class="app-name">Nachrichten</span>
+    </button>
+
+    <button class="app" data-app="kamera" data-name="Kamera">
+      <div class="symbol f-kamera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8.5A2 2 0 0 1 5 6.5h2l1.4-2h7.2L17 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <circle cx="12" cy="13" r="3.4"></circle>
+        </svg>
+      </div>
+      <span class="app-name">Kamera</span>
+    </button>
+
+    <button class="app" data-app="fotos" data-name="Fotos">
+      <div class="symbol f-fotos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+          <circle cx="8.5" cy="9.5" r="1.6"></circle>
+          <path d="M4 17l5-5 4 4 3-2.5 4 3.5"></path>
+        </svg>
+      </div>
+      <span class="app-name">Fotos</span>
+    </button>
+
+    <button class="app" data-app="musik" data-name="Musik">
+      <div class="symbol f-musik">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 18V6l11-2v12"></path>
+          <circle cx="6.5" cy="18" r="2.5"></circle>
+          <circle cx="17.5" cy="16" r="2.5"></circle>
+        </svg>
+      </div>
+      <span class="app-name">Musik</span>
+    </button>
+
+    <button class="app" data-app="karten" data-name="Karten">
+      <div class="symbol f-karten">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"></path>
+          <circle cx="12" cy="10" r="2.6"></circle>
+        </svg>
+      </div>
+      <span class="app-name">Karten</span>
+    </button>
+
+    <button class="app" data-app="browser" data-name="Browser">
+      <div class="symbol f-browser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3.5 9h17M3.5 15h17"></path>
+          <path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"></path>
+        </svg>
+      </div>
+      <span class="app-name">Browser</span>
+    </button>
+
+    <button class="app" data-app="einstellungen" data-name="Einstellungen">
+      <div class="symbol f-einstell">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+          <circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"></circle>
+          <circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"></circle>
+          <circle cx="8" cy="17" r="2.2" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </div>
+      <span class="app-name">Einstellungen</span>
+    </button>
+
+  </div>
+
+  <div class="luft"></div>
+
+  <div class="widget">
+    <div class="widget-cover">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V6l11-2v12"></path>
+        <circle cx="6.5" cy="18" r="2.5"></circle>
+        <circle cx="17.5" cy="16" r="2.5"></circle>
+      </svg>
+    </div>
+    <div class="widget-text">
+      <div class="widget-titel">Nichts wird hier abgespielt</div>
+      <div class="widget-unter">Tippe auf Play, um zu starten</div>
+    </div>
+    <button class="widget-knopf" data-name="Musik">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M7 4.5l13 7.5-13 7.5z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div class="dock">
+    <button class="app" data-app="telefon" data-name="Telefon">
+      <div class="symbol f-telefon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
+        </svg>
+      </div>
+    </button>
+    <button class="app" data-app="nachrichten" data-name="Nachrichten">
+      <div class="symbol f-nachricht">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
+        </svg>
+      </div>
+    </button>
+    <button class="app" data-app="browser" data-name="Browser">
+      <div class="symbol f-browser">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M3.5 9h17M3.5 15h17"></path>
+          <path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"></path>
+        </svg>
+      </div>
+    </button>
+    <button class="app" data-app="kamera" data-name="Kamera">
+      <div class="symbol f-kamera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 8.5A2 2 0 0 1 5 6.5h2l1.4-2h7.2L17 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+          <circle cx="12" cy="13" r="3.4"></circle>
+        </svg>
+      </div>
+    </button>
+  </div>
+
+  <div class="griff"></div>
+
+  <!-- Einstellungen -->
+  <div class="sheet" id="sheet">
+    <div class="sheet-kopf">
+      <div class="sheet-titel">Einstellungen</div>
+      <button class="sheet-zu" id="sheetZu" aria-label="Schließen">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M6 6l12 12M18 6L6 18"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sheet-inhalt">
+
+      <label class="suche" for="appSuche">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path>
+        </svg>
+        <input id="appSuche" type="search" placeholder="App suchen" autocomplete="off">
+      </label>
+      <div class="treffer" id="treffer"></div>
+
+      <div class="reihe-gruppe">
+        <div class="reihe">
+          <span class="reihe-name">Name</span>
+          <span class="reihe-wert" id="zeigeName">–</span>
+        </div>
+        <div class="reihe">
+          <span class="reihe-name">Sprache</span>
+          <span class="reihe-wert" id="zeigeSprache">–</span>
+        </div>
+        <div class="reihe">
+          <span class="reihe-name">PIN</span>
+          <span class="reihe-wert" id="zeigePin">–</span>
+        </div>
+        <button class="reihe" id="einrichtungNeu">
+          <span class="reihe-name">Einrichtung erneut starten</span>
+          <span class="reihe-pfeil">›</span>
+        </button>
+      </div>
+
+      <div class="info-karte">
+        <div class="info-titel">Was das hier ist</div>
+        <p>
+          Diese Oberfläche läuft im Browser. Sie sieht aus wie ein Betriebssystem, startet aber kein Gerät
+          und enthält keinen Kernel. Ein echtes System, das beim Einschalten des Handys bootet, ist ein
+          anderes und deutlich größeres Projekt.
+        </p>
+        <p>
+          Zur Einordnung: iOS von Apple ist kein Linux. Es basiert auf Darwin beziehungsweise XNU und läuft
+          nur auf Apple-Geräten. Linux auf einem Handy bedeutet Android oder Linux-Distributionen wie
+          postmarketOS, die auf freigegebene Geräte aufsetzen.
+        </p>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="hinweis" id="hinweis"></div>
+
+</div>
+
+<script src="js/sprachen.js"></script>
+<script src="js/dateien.js"></script>
+<script src="js/boot.js"></script>
+<script src="js/homescreen.js"></script>
+
+</body>
+</html>

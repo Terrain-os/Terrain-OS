@@ -1,0 +1,11 @@
+{
+  "name": "Mein OS",
+  "short_name": "Mein OS",
+  "description": "Handy-Oberfläche als Browser-Vorschau mit Einrichtung beim ersten Start.",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a0b10",
+  "theme_color": "#0a0b10",
+  "lang": "de"
+}
