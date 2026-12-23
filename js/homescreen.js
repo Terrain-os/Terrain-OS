@@ -1,145 +1,142 @@
 /* ============================================================
-   Startbildschirm und Einstellungen
-   Uhrzeit, App-Tipps, App-Suche und die Anzeige der Einrichtung.
+   Home screen and settings
+   Clock, app taps, app search and the setup values.
    ============================================================ */
 
 (function () {
-  /* ---------- Uhrzeit und Datum ---------- */
-  function aktualisiereZeit() {
-    const jetzt = new Date();
-    const minuten = String(jetzt.getMinutes()).padStart(2, "0");
-    const zeit = jetzt.getHours() + ":" + minuten;
+  /* ---------- clock and date ---------- */
+  function updateClock() {
+    const now = new Date();
+    const minutes = String(now.getMinutes()).padStart(2, "0");
+    const time = now.getHours() + ":" + minutes;
 
-    document.getElementById("uhr").textContent = zeit;
-    document.getElementById("statusZeit").textContent = zeit;
+    document.getElementById("clock").textContent = time;
+    document.getElementById("statusTime").textContent = time;
 
-    document.getElementById("datum").textContent = jetzt.toLocaleDateString("de-DE", {
+    document.getElementById("date").textContent = now.toLocaleDateString("en-GB", {
       weekday: "long",
       day: "numeric",
       month: "long"
     });
   }
 
-  aktualisiereZeit();
-  setInterval(aktualisiereZeit, 1000 * 10);
+  updateClock();
+  setInterval(updateClock, 1000 * 10);
 
-  /* ---------- Kurze Einblendung ---------- */
-  let hinweisTimer;
+  /* ---------- short toast ---------- */
+  let toastTimer;
 
-  function zeigeHinweis(text) {
-    const box = document.getElementById("hinweis");
+  function showToast(text) {
+    const box = document.getElementById("toast");
     box.textContent = text;
-    box.classList.add("aktiv");
+    box.classList.add("active");
 
-    clearTimeout(hinweisTimer);
-    hinweisTimer = setTimeout(() => box.classList.remove("aktiv"), 1900);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => box.classList.remove("active"), 1900);
   }
 
-  /* ---------- Einstellungen öffnen und schließen ---------- */
+  /* ---------- open and close settings ---------- */
   const sheet = document.getElementById("sheet");
 
-  function einstellungenOeffnen() {
-    sheet.classList.add("offen");
-    document.getElementById("appSuche").value = "";
-    trefferZeichnen("");
+  function openSettings() {
+    sheet.classList.add("open");
+    document.getElementById("appSearch").value = "";
+    renderResults("");
   }
 
-  function einstellungenSchliessen() {
-    sheet.classList.remove("offen");
+  function closeSettings() {
+    sheet.classList.remove("open");
   }
 
-  document.getElementById("sheetZu").addEventListener("click", einstellungenSchliessen);
+  document.getElementById("sheetClose").addEventListener("click", closeSettings);
 
-  document.getElementById("einrichtungNeu").addEventListener("click", () => {
-    if (window.einrichtungNeuStarten) window.einrichtungNeuStarten();
+  document.getElementById("restartSetup").addEventListener("click", () => {
+    if (window.restartSetup) window.restartSetup();
   });
 
-  document.addEventListener("keydown", (ereignis) => {
-    if (ereignis.key === "Escape") einstellungenSchliessen();
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeSettings();
   });
 
-  /* ---------- App-Suche in den Einstellungen ---------- */
-  const tasten = Array.from(document.querySelectorAll(".apps .app"));
-  const trefferFeld = document.getElementById("treffer");
-  const appSuche = document.getElementById("appSuche");
+  /* ---------- app search inside settings ---------- */
+  const appButtons = Array.from(document.querySelectorAll(".apps .app"));
+  const resultsBox = document.getElementById("results");
+  const appSearch = document.getElementById("appSearch");
 
-  function appDaten() {
-    return tasten.map((knopf) => {
-      const symbol = knopf.querySelector(".symbol");
-      const farbe = Array.from(symbol.classList).find((klasse) => klasse.indexOf("f-") === 0);
+  function appData() {
+    return appButtons.map((button) => {
+      const symbol = button.querySelector(".symbol");
+      const color = Array.from(symbol.classList).find((name) => name.indexOf("f-") === 0);
       return {
-        id: knopf.dataset.app,
-        name: knopf.dataset.name,
-        farbe: farbe,
-        bild: symbol.innerHTML
+        id: button.dataset.app,
+        name: button.dataset.name,
+        color: color,
+        icon: symbol.innerHTML
       };
     });
   }
 
-  function trefferZeichnen(suche) {
-    const text = suche.trim().toLowerCase();
-    const passend = appDaten().filter((app) => app.name.toLowerCase().includes(text));
+  function renderResults(query) {
+    const text = query.trim().toLowerCase();
+    const matches = appData().filter((app) => app.name.toLowerCase().includes(text));
 
-    trefferFeld.innerHTML = "";
+    resultsBox.innerHTML = "";
 
     if (text === "") return;
 
-    if (passend.length === 0) {
-      const leer = document.createElement("div");
-      leer.className = "treffer-leer";
-      leer.textContent = "Keine App gefunden.";
-      trefferFeld.appendChild(leer);
+    if (matches.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "result-empty";
+      empty.textContent = "No app found.";
+      resultsBox.appendChild(empty);
       return;
     }
 
-    passend.forEach((app) => {
-      const zeile = document.createElement("button");
-      zeile.type = "button";
-      zeile.className = "treffer-zeile";
-      zeile.innerHTML =
-        '<span class="treffer-symbol ' + app.farbe + '">' + app.bild + "</span>" +
+    matches.forEach((app) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "result-row";
+      row.innerHTML =
+        '<span class="result-icon ' + app.color + '">' + app.icon + "</span>" +
         "<span>" + app.name + "</span>";
 
-      zeile.addEventListener("click", () => {
-        if (app.id === "einstellungen") {
-          einstellungenSchliessen();
+      row.addEventListener("click", () => {
+        if (app.id === "settings") {
+          closeSettings();
           return;
         }
-        zeigeHinweis(app.name + " ist noch nicht gebaut");
+        showToast(app.name + " is not built yet");
       });
 
-      trefferFeld.appendChild(zeile);
+      resultsBox.appendChild(row);
     });
   }
 
-  appSuche.addEventListener("input", () => trefferZeichnen(appSuche.value));
+  appSearch.addEventListener("input", () => renderResults(appSearch.value));
 
-  /* ---------- Apps antippen ---------- */
-  tasten.forEach((knopf) => {
-    knopf.addEventListener("click", () => {
-      if (knopf.dataset.app === "einstellungen") {
-        einstellungenOeffnen();
+  /* ---------- tapping apps ---------- */
+  appButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      if (button.dataset.app === "settings") {
+        openSettings();
         return;
       }
-      zeigeHinweis(knopf.dataset.name + " ist noch nicht gebaut");
+      showToast(button.dataset.name + " is not built yet");
     });
   });
 
-  document.querySelector(".widget-knopf").addEventListener("click", () => {
-    zeigeHinweis("Musik ist noch nicht gebaut");
+  document.querySelector(".widget-button").addEventListener("click", () => {
+    showToast("Music is not built yet");
   });
 
-  /* ---------- Einrichtung anwenden ---------- */
-  window.wendeKonfigAn = function (konfiguration) {
-    const name = konfiguration.name && konfiguration.name.length > 0
-      ? konfiguration.name
-      : "nicht gesetzt";
+  /* ---------- apply the setup ---------- */
+  window.applyConfig = function (config) {
+    const name = config.name && config.name.length > 0 ? config.name : "not set";
+    const language = config.languageName || "not set";
+    const pin = config.pinSet ? "set" : "not set";
 
-    const sprache = konfiguration.spracheName || "nicht gesetzt";
-    const pin = konfiguration.pinGesetzt ? "gesetzt" : "nicht gesetzt";
-
-    document.getElementById("zeigeName").textContent = name;
-    document.getElementById("zeigeSprache").textContent = sprache;
-    document.getElementById("zeigePin").textContent = pin;
+    document.getElementById("showName").textContent = name;
+    document.getElementById("showLanguage").textContent = language;
+    document.getElementById("showPin").textContent = pin;
   };
 })();

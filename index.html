@@ -1,186 +1,186 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b10">
-<meta name="description" content="Mein OS – eine Handy-Oberfläche als Browser-Vorschau mit Einrichtung beim ersten Start.">
-<title>Mein OS</title>
+<meta name="description" content="Terrain-OS – a phone interface as a browser preview, with setup on first start.">
+<title>Terrain-OS</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body data-wand="mitternacht">
+<body>
 
-<!-- ================= Einrichtung beim ersten Start ================= -->
-<!-- Diese Einrichtung ist eine Nachbildung im Browser. Sie startet kein Gerät. -->
+<!-- ================= Setup on first start ================= -->
+<!-- This setup is a simulation in the browser. It does not boot a device. -->
 <div class="boot" id="boot" hidden>
 
-  <header class="boot-kopf">
-    <button class="boot-zurueck" id="bootZurueck" hidden>‹ Zurück</button>
-    <div class="boot-schritte" id="bootSchritte"></div>
-    <div class="boot-marke">Mein OS</div>
+  <header class="boot-header">
+    <button class="boot-back" id="backButton" hidden>&#8249; Back</button>
+    <div class="boot-steps" id="bootSteps"></div>
+    <div class="boot-brand">Terrain-OS</div>
   </header>
 
-  <main class="boot-inhalt" id="bootInhalt">
+  <main class="boot-content" id="bootContent">
 
-    <!-- Begrüßung -->
-    <section class="schritt" data-schritt="0">
-      <div class="willkommen-zeichen">
+    <!-- Step 0: Welcome -->
+    <section class="step" data-step="0">
+      <div class="welcome-mark">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
           <rect x="6" y="2.5" width="12" height="19" rx="3"></rect>
           <path d="M10.5 18.5h3"></path>
         </svg>
       </div>
-      <h1 class="boot-titel">Willkommen</h1>
+      <h1 class="boot-title">Welcome</h1>
       <p class="boot-text">
-        Hier richtest du dein System zum ersten Mal ein. Es kommen drei Schritte:
-        Sprache, Name und PIN. Alles lässt sich später wiederholen.
+        This is where you set up your system for the first time. There are three steps:
+        language, name and PIN. You can repeat all of it later.
       </p>
-      <p class="hinweis-schild">Browser-Vorschau – es startet kein echtes Betriebssystem</p>
-      <button class="text-knopf" id="dateienOeffnen">Alle Projektdateien ansehen ›</button>
+      <p class="notice-pill">Browser preview &ndash; no real operating system starts</p>
+      <button class="text-button" id="openFiles">View all project files &rsaquo;</button>
     </section>
 
-    <!-- Schritt 1: Sprache -->
-    <section class="schritt" data-schritt="1" hidden>
-      <h1 class="boot-titel">Sprache</h1>
-      <p class="boot-text">Wähle die Sprache für dein System. Ohne Auswahl geht es nicht weiter.</p>
-      <input class="feld" id="spracheSuche" type="search" placeholder="Sprache suchen" autocomplete="off">
-      <div class="sprache-liste" id="spracheListe"></div>
+    <!-- Step 1: Language -->
+    <section class="step" data-step="1" hidden>
+      <h1 class="boot-title">Language</h1>
+      <p class="boot-text">Choose the language for your system. You cannot continue without a selection.</p>
+      <input class="field" id="languageSearch" type="search" placeholder="Search languages" autocomplete="off">
+      <div class="language-list" id="languageList"></div>
     </section>
 
-    <!-- Schritt 2: Name -->
-    <section class="schritt" data-schritt="2" hidden>
-      <h1 class="boot-titel">Dein Name</h1>
-      <p class="boot-text">Wie soll das System dich nennen? Du kannst diesen Schritt auch überspringen.</p>
-      <input class="feld" id="feldName" type="text" maxlength="32" placeholder="Name eingeben" autocomplete="off">
-      <p class="hinweis-schild">Wird nur lokal in diesem Browser gespeichert</p>
+    <!-- Step 2: Name -->
+    <section class="step" data-step="2" hidden>
+      <h1 class="boot-title">Your name</h1>
+      <p class="boot-text">What should the system call you? You can skip this step as well.</p>
+      <input class="field" id="nameField" type="text" maxlength="32" placeholder="Enter a name" autocomplete="off">
+      <p class="notice-pill">Stored only in this browser</p>
     </section>
 
-    <!-- Schritt 3: PIN -->
-    <section class="schritt" data-schritt="3" hidden>
-      <h1 class="boot-titel">PIN</h1>
-      <p class="boot-text">Lege eine PIN für die Anmeldung fest. Du kannst diesen Schritt auch überspringen.</p>
-      <input class="feld feld-pin" id="feldPin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN eingeben" autocomplete="off">
-      <p class="hinweis-schild">In dieser Vorschau wird die PIN nicht gespeichert</p>
+    <!-- Step 3: PIN -->
+    <section class="step" data-step="3" hidden>
+      <h1 class="boot-title">PIN</h1>
+      <p class="boot-text">Set a PIN for signing in. You can skip this step as well.</p>
+      <input class="field field-pin" id="pinField" type="password" inputmode="numeric" maxlength="12" placeholder="Enter a PIN" autocomplete="off">
+      <p class="notice-pill">In this preview the PIN is not stored</p>
     </section>
 
-    <!-- Schritt 4: Fertig -->
-    <section class="schritt" data-schritt="4" hidden>
-      <div class="fertig-zeichen">
+    <!-- Step 4: Done -->
+    <section class="step" data-step="4" hidden>
+      <div class="done-mark">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4.5 12.5l5 5 10-11"></path>
         </svg>
       </div>
-      <h1 class="boot-titel">Fertig</h1>
-      <p class="boot-text">Die Einrichtung ist abgeschlossen. Du kannst sie jederzeit in den Einstellungen wiederholen.</p>
-      <div class="zusammenfassung" id="zusammenfassung"></div>
+      <h1 class="boot-title">Done</h1>
+      <p class="boot-text">Setup is complete. You can repeat it anytime in Settings.</p>
+      <div class="summary" id="summary"></div>
     </section>
 
-    <!-- Dateiansicht, liegt über der Einrichtung -->
-    <div class="dateien-ebene" id="dateienEbene" hidden>
-      <button class="datei-zurueck" id="dateienZurueck">‹ Zurück zur Einrichtung</button>
-      <h1 class="boot-titel klein">Projektdateien</h1>
-      <p class="boot-text">Alle Dateien, aus denen dieses Projekt besteht. Antippen, um den Inhalt zu lesen.</p>
-      <p class="hinweis-schild">Nur Projektdateien – kein Zugriff auf dein Gerät</p>
+    <!-- File view, sits on top of the setup -->
+    <div class="files-layer" id="filesLayer" hidden>
+      <button class="file-back" id="filesBack">&#8249; Back to setup</button>
+      <h1 class="boot-title small">Project files</h1>
+      <p class="boot-text">Every file this project consists of. Tap one to read its content.</p>
+      <p class="notice-pill">Project files only &ndash; no access to your device</p>
 
-      <div class="datei-liste" id="dateiListe"></div>
+      <div class="file-list" id="fileList"></div>
 
-      <div class="datei-ansicht" id="dateiAnsicht" hidden>
-        <button class="datei-zurueck" id="dateiZurueck">‹ Alle Dateien</button>
-        <div class="datei-kopf">
-          <span id="dateiName"></span>
-          <span class="datei-meta" id="dateiMeta"></span>
+      <div class="file-view" id="fileView" hidden>
+        <button class="file-back" id="fileBack">&#8249; All files</button>
+        <div class="file-head">
+          <span id="fileName"></span>
+          <span class="file-meta" id="fileMeta"></span>
         </div>
-        <pre id="dateiInhalt"></pre>
+        <pre id="fileContent"></pre>
       </div>
     </div>
 
   </main>
 
-  <footer class="boot-fuss">
-    <button class="knopf knopf-leise" id="bootSpate" hidden>Später</button>
-    <button class="knopf knopf-akzent" id="bootWeiter">Weiter</button>
+  <footer class="boot-footer">
+    <button class="button button-quiet" id="laterButton" hidden>Later</button>
+    <button class="button button-accent" id="nextButton">Continue</button>
   </footer>
 
 </div>
 
-<!-- ================= Handy-Oberfläche ================= -->
-<div class="handy" id="handy">
+<!-- ================= Phone interface ================= -->
+<div class="phone" id="phone">
 
   <div class="status">
-    <span id="statusZeit">9:41</span>
-    <div class="status-rechts">
-      <div class="balken"><i></i><i></i><i></i><i></i></div>
-      <div class="akku"></div>
+    <span id="statusTime">9:41</span>
+    <div class="status-right">
+      <div class="bars"><i></i><i></i><i></i><i></i></div>
+      <div class="battery"></div>
     </div>
   </div>
 
-  <div class="uhr-bereich">
-    <div class="uhr" id="uhr">9:41</div>
-    <div class="datum" id="datum">Mittwoch, 23. Dezember</div>
+  <div class="clock-area">
+    <div class="clock" id="clock">9:41</div>
+    <div class="date" id="date">Wednesday, 23 December</div>
   </div>
 
   <div class="apps">
 
-    <button class="app" data-app="telefon" data-name="Telefon">
-      <div class="symbol f-telefon">
+    <button class="app" data-app="phone" data-name="Phone">
+      <div class="symbol f-phone">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
         </svg>
       </div>
-      <span class="app-name">Telefon</span>
+      <span class="app-name">Phone</span>
     </button>
 
-    <button class="app" data-app="nachrichten" data-name="Nachrichten">
-      <div class="symbol f-nachricht">
+    <button class="app" data-app="messages" data-name="Messages">
+      <div class="symbol f-messages">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
         </svg>
       </div>
-      <span class="app-name">Nachrichten</span>
+      <span class="app-name">Messages</span>
     </button>
 
-    <button class="app" data-app="kamera" data-name="Kamera">
-      <div class="symbol f-kamera">
+    <button class="app" data-app="camera" data-name="Camera">
+      <div class="symbol f-camera">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 8.5A2 2 0 0 1 5 6.5h2l1.4-2h7.2L17 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           <circle cx="12" cy="13" r="3.4"></circle>
         </svg>
       </div>
-      <span class="app-name">Kamera</span>
+      <span class="app-name">Camera</span>
     </button>
 
-    <button class="app" data-app="fotos" data-name="Fotos">
-      <div class="symbol f-fotos">
+    <button class="app" data-app="photos" data-name="Photos">
+      <div class="symbol f-photos">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="16" rx="3"></rect>
           <circle cx="8.5" cy="9.5" r="1.6"></circle>
           <path d="M4 17l5-5 4 4 3-2.5 4 3.5"></path>
         </svg>
       </div>
-      <span class="app-name">Fotos</span>
+      <span class="app-name">Photos</span>
     </button>
 
-    <button class="app" data-app="musik" data-name="Musik">
-      <div class="symbol f-musik">
+    <button class="app" data-app="music" data-name="Music">
+      <div class="symbol f-music">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18V6l11-2v12"></path>
           <circle cx="6.5" cy="18" r="2.5"></circle>
           <circle cx="17.5" cy="16" r="2.5"></circle>
         </svg>
       </div>
-      <span class="app-name">Musik</span>
+      <span class="app-name">Music</span>
     </button>
 
-    <button class="app" data-app="karten" data-name="Karten">
-      <div class="symbol f-karten">
+    <button class="app" data-app="maps" data-name="Maps">
+      <div class="symbol f-maps">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"></path>
           <circle cx="12" cy="10" r="2.6"></circle>
         </svg>
       </div>
-      <span class="app-name">Karten</span>
+      <span class="app-name">Maps</span>
     </button>
 
     <button class="app" data-app="browser" data-name="Browser">
@@ -194,8 +194,8 @@
       <span class="app-name">Browser</span>
     </button>
 
-    <button class="app" data-app="einstellungen" data-name="Einstellungen">
-      <div class="symbol f-einstell">
+    <button class="app" data-app="settings" data-name="Settings">
+      <div class="symbol f-settings">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
           <path d="M4 7h16M4 12h16M4 17h16"></path>
           <circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"></circle>
@@ -203,12 +203,12 @@
           <circle cx="8" cy="17" r="2.2" fill="currentColor" stroke="none"></circle>
         </svg>
       </div>
-      <span class="app-name">Einstellungen</span>
+      <span class="app-name">Settings</span>
     </button>
 
   </div>
 
-  <div class="luft"></div>
+  <div class="spacer"></div>
 
   <div class="widget">
     <div class="widget-cover">
@@ -219,10 +219,10 @@
       </svg>
     </div>
     <div class="widget-text">
-      <div class="widget-titel">Nichts wird hier abgespielt</div>
-      <div class="widget-unter">Tippe auf Play, um zu starten</div>
+      <div class="widget-title">Nothing playing</div>
+      <div class="widget-sub">Tap play to start</div>
     </div>
-    <button class="widget-knopf" data-name="Musik">
+    <button class="widget-button">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
         <path d="M7 4.5l13 7.5-13 7.5z"></path>
       </svg>
@@ -230,15 +230,15 @@
   </div>
 
   <div class="dock">
-    <button class="app" data-app="telefon" data-name="Telefon">
-      <div class="symbol f-telefon">
+    <button class="app" data-app="phone" data-name="Phone">
+      <div class="symbol f-phone">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"></path>
         </svg>
       </div>
     </button>
-    <button class="app" data-app="nachrichten" data-name="Nachrichten">
-      <div class="symbol f-nachricht">
+    <button class="app" data-app="messages" data-name="Messages">
+      <div class="symbol f-messages">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"></path>
         </svg>
@@ -253,8 +253,8 @@
         </svg>
       </div>
     </button>
-    <button class="app" data-app="kamera" data-name="Kamera">
-      <div class="symbol f-kamera">
+    <button class="app" data-app="camera" data-name="Camera">
+      <div class="symbol f-camera">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 8.5A2 2 0 0 1 5 6.5h2l1.4-2h7.2L17 6.5h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           <circle cx="12" cy="13" r="3.4"></circle>
@@ -263,71 +263,71 @@
     </button>
   </div>
 
-  <div class="griff"></div>
+  <div class="handle"></div>
 
-  <!-- Einstellungen -->
+  <!-- Settings -->
   <div class="sheet" id="sheet">
-    <div class="sheet-kopf">
-      <div class="sheet-titel">Einstellungen</div>
-      <button class="sheet-zu" id="sheetZu" aria-label="Schließen">
+    <div class="sheet-header">
+      <div class="sheet-title">Settings</div>
+      <button class="sheet-close" id="sheetClose" aria-label="Close">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <path d="M6 6l12 12M18 6L6 18"></path>
         </svg>
       </button>
     </div>
 
-    <div class="sheet-inhalt">
+    <div class="sheet-content">
 
-      <label class="suche" for="appSuche">
+      <label class="search" for="appSearch">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <circle cx="11" cy="11" r="7"></circle><path d="M16.5 16.5L21 21"></path>
         </svg>
-        <input id="appSuche" type="search" placeholder="App suchen" autocomplete="off">
+        <input id="appSearch" type="search" placeholder="Search apps" autocomplete="off">
       </label>
-      <div class="treffer" id="treffer"></div>
+      <div class="results" id="results"></div>
 
-      <div class="reihe-gruppe">
-        <div class="reihe">
-          <span class="reihe-name">Name</span>
-          <span class="reihe-wert" id="zeigeName">–</span>
+      <div class="row-group">
+        <div class="row">
+          <span class="row-label">Name</span>
+          <span class="row-value" id="showName">&ndash;</span>
         </div>
-        <div class="reihe">
-          <span class="reihe-name">Sprache</span>
-          <span class="reihe-wert" id="zeigeSprache">–</span>
+        <div class="row">
+          <span class="row-label">Language</span>
+          <span class="row-value" id="showLanguage">&ndash;</span>
         </div>
-        <div class="reihe">
-          <span class="reihe-name">PIN</span>
-          <span class="reihe-wert" id="zeigePin">–</span>
+        <div class="row">
+          <span class="row-label">PIN</span>
+          <span class="row-value" id="showPin">&ndash;</span>
         </div>
-        <button class="reihe" id="einrichtungNeu">
-          <span class="reihe-name">Einrichtung erneut starten</span>
-          <span class="reihe-pfeil">›</span>
+        <button class="row" id="restartSetup">
+          <span class="row-label">Run setup again</span>
+          <span class="row-chevron">&rsaquo;</span>
         </button>
       </div>
 
-      <div class="info-karte">
-        <div class="info-titel">Was das hier ist</div>
+      <div class="info-card">
+        <div class="info-title">What this is</div>
         <p>
-          Diese Oberfläche läuft im Browser. Sie sieht aus wie ein Betriebssystem, startet aber kein Gerät
-          und enthält keinen Kernel. Ein echtes System, das beim Einschalten des Handys bootet, ist ein
-          anderes und deutlich größeres Projekt.
+          This interface runs in a browser. It looks like an operating system, but it does not boot a
+          device and contains no kernel. A real system that starts when a phone is switched on is a
+          different and much larger project.
         </p>
         <p>
-          Zur Einordnung: iOS von Apple ist kein Linux. Es basiert auf Darwin beziehungsweise XNU und läuft
-          nur auf Apple-Geräten. Linux auf einem Handy bedeutet Android oder Linux-Distributionen wie
-          postmarketOS, die auf freigegebene Geräte aufsetzen.
+          For context: iOS by Apple is not Linux. It is based on Darwin and XNU and runs only on Apple
+          devices. Linux on a phone means Android, or distributions such as postmarketOS running on
+          devices that support them.
         </p>
       </div>
 
     </div>
   </div>
 
-  <div class="hinweis" id="hinweis"></div>
+  <div class="toast" id="toast"></div>
 
 </div>
 
-<script src="js/sprachen.js"></script>
-<script src="js/dateien.js"></script>
+<script src="js/languages.js"></script>
+<script src="js/files.js"></script>
 <script src="js/boot.js"></script>
 <script src="js/homescreen.js"></script>
 

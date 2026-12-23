@@ -1,79 +1,79 @@
-# Mein OS – Handy-Oberfläche als Browser-Vorschau
+# Terrain-OS – phone interface as a browser preview
 
-Eine Oberfläche, die wie ein Handy-Betriebssystem aussieht: Statusleiste, Uhr, App-Raster,
-Musik-Widget, Dock und eine Einrichtung beim ersten Start. Kein Build, keine Installation, keine Kosten.
+An interface that looks like a phone operating system: status bar, clock, app grid,
+music widget, dock and a setup on first start. No build step, nothing to install, free.
 
-## Wichtig zur Einordnung
+## What this is, and what it is not
 
-Das hier ist eine Weboberfläche. Sie läuft im Browser, startet kein Gerät und enthält keinen Kernel.
-Ein System, das beim Einschalten eines Handys wirklich bootet, ist ein anderes Projekt: dafür braucht
-man einen Bootloader, einen Kernel und Treiber für die jeweilige Hardware.
+This is a web interface. It runs in a browser, does not boot a device and contains no kernel.
+A system that really starts when a phone is switched on is a different project: it needs a
+bootloader, a kernel and drivers for the specific hardware.
 
-iOS von Apple ist ebenfalls kein Linux. Es basiert auf Darwin beziehungsweise XNU und läuft nur auf
-Apple-Geräten. Linux auf einem Handy bedeutet Android oder Linux-Distributionen wie postmarketOS,
-die auf dafür freigegebene Geräte aufsetzen.
+iOS by Apple is not Linux either. It is based on Darwin and XNU and runs only on Apple devices.
+Linux on a phone means Android, or distributions such as postmarketOS running on devices that
+support them.
 
-## Dateien
+## Files
 
 ```
-index.html                Aufbau der Oberfläche
-css/style.css             Aussehen
-js/boot.js                Einrichtung beim ersten Start
-js/homescreen.js          Uhr, App-Tipps, Einstellungen, App-Suche
-js/sprachen.js            Sprachliste für die Einrichtung
-js/dateien.js             erzeugte Dateiliste für die Dateiansicht
-manifest.webmanifest      Angaben für die Installation auf dem Handy
-tools/dateien-erzeugen.py erzeugt js/dateien.js neu
+index.html                structure of the interface
+css/style.css             appearance
+js/boot.js                setup on first start
+js/homescreen.js          clock, app taps, settings, app search
+js/languages.js           language list for the setup
+js/files.js               generated file list for the file view
+manifest.webmanifest      details for installing on a phone
+tools/generate-files.py   rebuilds js/files.js
 ```
 
-## Ansehen
+## Looking at it
 
-- `index.html` doppelklicken, öffnet sich im Browser.
-- In GitHub Codespaces: Rechtsklick auf `index.html` → „Open with Live Preview".
-  Oder im Terminal `python3 -m http.server 8000` und den Port 8000 im Tab „Ports" öffnen.
+- Double-click `index.html`, it opens in the browser.
+- In GitHub Codespaces: right-click `index.html` → "Open with Live Preview".
+  Or run `python3 -m http.server 8000` in the terminal and open port 8000 in the "Ports" tab.
 
-## Einrichtung beim ersten Start
+## Setup on first start
 
-Beim ersten Aufruf erscheint die Einrichtung. Reihenfolge:
+On the first visit the setup appears. The order is:
 
-1. Begrüßung, mit Zugang zur Dateiansicht
-2. Sprache – Auswahl ist Pflicht, ohne Auswahl geht es nicht weiter
-3. Name – eingeben und weiter, oder mit „Später" überspringen
-4. PIN – eingeben und weiter, oder mit „Später" überspringen
+1. Welcome, with access to the file view
+2. Language – a selection is required, you cannot continue without one
+3. Name – enter one and continue, or skip with "Later"
+4. PIN – enter one and continue, or skip with "Later"
 
-Danach startet der Startbildschirm. Wiederholen lässt sich die Einrichtung in den Einstellungen
-über „Einrichtung erneut starten". Die Angaben liegen nur lokal im Browser.
+Afterwards the home screen appears. You can repeat the setup in Settings with
+"Run setup again". The values are stored only locally in the browser.
 
-Die PIN wird bewusst nicht gespeichert. Nur der Vermerk „gesetzt" bleibt. Ein Passwort oder eine PIN
-im Browser-Speicher abzulegen wäre keine gute Idee.
+The PIN is deliberately not stored. Only the note "set" remains. Keeping a password or a PIN
+in browser storage would not be a good idea.
 
-## Etwas ändern
+## Changing things
 
-| Was | Wo |
+| What | Where |
 |---|---|
-| Hintergrundfarben | `css/style.css` ganz oben unter `:root` |
-| Farbe eines App-Symbols | `css/style.css`, Klassen `.f-telefon`, `.f-kamera` und so weiter |
-| Akzentfarbe | `css/style.css`, `--akzent` |
-| Neue App im Raster | in `index.html` einen `<button class="app" data-app="…" data-name="…">`-Block kopieren |
-| Neue Sprache | eine Zeile in `js/sprachen.js` ergänzen |
-| Text beim Antippen | `js/homescreen.js`, Aufruf `zeigeHinweis(...)` |
+| Background colours | `css/style.css`, at the top under `:root` |
+| Colour of an app icon | `css/style.css`, classes `.f-phone`, `.f-camera` and so on |
+| Accent colour | `css/style.css`, `--accent` |
+| New app in the grid | copy a `<button class="app" data-app="…" data-name="…">` block in `index.html` |
+| New language | add a line to `js/languages.js` |
+| Text on tap | `js/homescreen.js`, the call `showToast(...)` |
 
-Die Symbole sind SVG-Grafiken direkt im HTML. Telefon und Nachrichten stammen aus der
-Icon-Bibliothek Lucide, Lizenz ISC, siehe `LIZENZEN.md`.
+The icons are SVG graphics directly in the HTML. Phone and Messages come from the Lucide
+icon library, ISC licence, see `LICENSES.md`.
 
-Nach dem Ändern einer Datei die Dateiliste neu erzeugen, damit die Dateiansicht aktuell bleibt:
+After changing a file, rebuild the file list so the file view stays current:
 
 ```bash
-python3 tools/dateien-erzeugen.py
+python3 tools/generate-files.py
 ```
 
-## Aufs Handy bringen
+## Putting it on a phone
 
-1. Veröffentlichen, zum Beispiel über GitHub Pages: Repository → Settings → Pages → Branch `main`.
-2. Die Adresse am Handy im Browser öffnen.
-3. Menü → „Zum Startbildschirm hinzufügen". Danach startet die Oberfläche im Vollbild.
+1. Publish it, for example with GitHub Pages: repository → Settings → Pages → branch `main`.
+2. Open the address in the browser on the phone.
+3. Menu → "Add to Home Screen". The interface then starts full screen.
 
-## Nächster Schritt
+## Next step
 
-Wenn die Oberfläche sitzt, lässt sich derselbe Aufbau als echter Android-Launcher nachbauen.
-Ein Launcher ist technisch nur eine App mit dem Home-Intent-Filter, die als Startbildschirm läuft.
+Once the interface is in place, the same structure can be rebuilt as a real Android launcher.
+A launcher is technically just an app with a home intent filter that runs as the home screen.

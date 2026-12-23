@@ -1,318 +1,317 @@
 /* ============================================================
-   Einrichtung beim ersten Start
-   Ablauf: Begrüßung, Sprache, Name, PIN, Fertig.
-   Alles läuft im Browser. Es wird kein Gerät gestartet.
+   Setup on first start
+   Flow: welcome, language, name, PIN, done.
+   Everything runs in the browser. No device is started.
    ============================================================ */
 
 (function () {
-  const SPEICHER = "mein-os-config";
+  const STORAGE_KEY = "terrain-os-config";
 
   const boot = document.getElementById("boot");
-  const inhalt = document.getElementById("bootInhalt");
-  const schrittePunkte = document.getElementById("bootSchritte");
-  const knopfWeiter = document.getElementById("bootWeiter");
-  const knopfSpate = document.getElementById("bootSpate");
-  const knopfZurueck = document.getElementById("bootZurueck");
+  const content = document.getElementById("bootContent");
+  const stepDots = document.getElementById("bootSteps");
+  const nextButton = document.getElementById("nextButton");
+  const laterButton = document.getElementById("laterButton");
+  const backButton = document.getElementById("backButton");
 
-  const abschnitte = Array.from(document.querySelectorAll(".schritt"));
-  const letzterSchritt = abschnitte.length - 1;
+  const sections = Array.from(document.querySelectorAll(".step"));
+  const lastStep = sections.length - 1;
 
-  // Was der Nutzer in der Einrichtung auswählt
-  const auswahl = {
-    sprache: "",
-    spracheName: "",
+  // What the user picks during setup
+  const selection = {
+    language: "",
+    languageName: "",
     name: "",
-    pinGesetzt: false
+    pinSet: false
   };
 
-  let aktuell = 0;
+  let currentStep = 0;
 
-  /* ---------- Punkte oben ---------- */
-  const sichtbareSchritte = 3; // Sprache, Name, PIN
-  for (let i = 0; i < sichtbareSchritte; i++) {
-    schrittePunkte.appendChild(document.createElement("i"));
+  /* ---------- dots at the top ---------- */
+  const visibleSteps = 3; // language, name, PIN
+  for (let i = 0; i < visibleSteps; i++) {
+    stepDots.appendChild(document.createElement("i"));
   }
 
-  function punkteAktualisieren() {
-    const punkte = schrittePunkte.querySelectorAll("i");
-    punkte.forEach((punkt, i) => {
-      const gefuellt = aktuell >= i + 1;
-      punkt.classList.toggle("aktiv", gefuellt);
+  function updateDots() {
+    const dots = stepDots.querySelectorAll("i");
+    dots.forEach((dot, i) => {
+      dot.classList.toggle("active", currentStep >= i + 1);
     });
   }
 
-  /* ---------- Schritt anzeigen ---------- */
-  function zeigeSchritt(nummer) {
-    aktuell = Math.max(0, Math.min(nummer, letzterSchritt));
+  /* ---------- show a step ---------- */
+  function showStep(number) {
+    currentStep = Math.max(0, Math.min(number, lastStep));
 
-    abschnitte.forEach((abschnitt, i) => {
-      abschnitt.hidden = i !== aktuell;
+    sections.forEach((section, i) => {
+      section.hidden = i !== currentStep;
     });
 
-    inhalt.scrollTop = 0;
-    knopfZurueck.hidden = aktuell === 0;
+    content.scrollTop = 0;
+    backButton.hidden = currentStep === 0;
 
-    // "Später" gibt es nur bei Name und PIN
-    knopfSpate.hidden = !(aktuell === 2 || aktuell === 3);
+    // "Later" exists only for name and PIN
+    laterButton.hidden = !(currentStep === 2 || currentStep === 3);
 
-    knopfWeiter.textContent = aktuell === letzterSchritt ? "Los geht's" : "Weiter";
+    nextButton.textContent = currentStep === lastStep ? "Get started" : "Continue";
 
-    knopfWeiterAktualisieren();
-    punkteAktualisieren();
+    updateNextButton();
+    updateDots();
 
-    if (aktuell === 4) zusammenfassungBauen();
+    if (currentStep === 4) buildSummary();
   }
 
-  /* ---------- Wann darf man weiter? ---------- */
-  function weiterErlaubt() {
-    if (aktuell === 1) return auswahl.sprache !== "";            // Sprache ist Pflicht
-    if (aktuell === 2) return feldName.value.trim().length > 0;   // Name: Text oder "Später"
-    if (aktuell === 3) return feldPin.value.trim().length > 0;    // PIN: Eingabe oder "Später"
+  /* ---------- when may the user continue? ---------- */
+  function canContinue() {
+    if (currentStep === 1) return selection.language !== "";      // language is required
+    if (currentStep === 2) return nameField.value.trim().length > 0;  // name or "Later"
+    if (currentStep === 3) return pinField.value.trim().length > 0;   // PIN or "Later"
     return true;
   }
 
-  function knopfWeiterAktualisieren() {
-    knopfWeiter.disabled = !weiterErlaubt();
+  function updateNextButton() {
+    nextButton.disabled = !canContinue();
   }
 
-  /* ---------- Sprache ---------- */
-  const spracheListe = document.getElementById("spracheListe");
-  const spracheSuche = document.getElementById("spracheSuche");
+  /* ---------- language ---------- */
+  const languageList = document.getElementById("languageList");
+  const languageSearch = document.getElementById("languageSearch");
 
-  const alleSprachen = (window.SPRACHEN || [])
+  const allLanguages = (window.LANGUAGES || [])
     .slice()
-    .sort((a, b) => a[1].localeCompare(b[1], "de"));
+    .sort((a, b) => a[1].localeCompare(b[1], "en"));
 
-  function sprachenZeichnen() {
-    const suche = spracheSuche.value.trim().toLowerCase();
-    const passend = alleSprachen.filter((s) => s[1].toLowerCase().includes(suche));
+  function renderLanguages() {
+    const query = languageSearch.value.trim().toLowerCase();
+    const matches = allLanguages.filter((entry) => entry[1].toLowerCase().includes(query));
 
-    spracheListe.innerHTML = "";
+    languageList.innerHTML = "";
 
-    if (passend.length === 0) {
-      const leer = document.createElement("div");
-      leer.className = "sprache-leer";
-      leer.textContent = "Keine Sprache gefunden.";
-      spracheListe.appendChild(leer);
+    if (matches.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-note";
+      empty.textContent = "No language found.";
+      languageList.appendChild(empty);
       return;
     }
 
-    passend.forEach(([kürzel, name]) => {
-      const zeile = document.createElement("button");
-      zeile.type = "button";
-      zeile.className = "sprache-zeile" + (auswahl.sprache === kürzel ? " gewaehlt" : "");
-      zeile.innerHTML =
+    matches.forEach(([code, name]) => {
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "language-row" + (selection.language === code ? " selected" : "");
+      row.innerHTML =
         "<span>" + name + "</span>" +
-        '<svg class="sprache-haken" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"></path></svg>';
+        '<svg class="language-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5 10-11"></path></svg>';
 
-      zeile.addEventListener("click", () => {
-        auswahl.sprache = kürzel;
-        auswahl.spracheName = name;
-        sprachenZeichnen();
-        knopfWeiterAktualisieren();
+      row.addEventListener("click", () => {
+        selection.language = code;
+        selection.languageName = name;
+        renderLanguages();
+        updateNextButton();
       });
 
-      spracheListe.appendChild(zeile);
+      languageList.appendChild(row);
     });
   }
 
-  spracheSuche.addEventListener("input", sprachenZeichnen);
+  languageSearch.addEventListener("input", renderLanguages);
 
-  /* ---------- Name und PIN ---------- */
-  const feldName = document.getElementById("feldName");
-  const feldPin = document.getElementById("feldPin");
+  /* ---------- name and PIN ---------- */
+  const nameField = document.getElementById("nameField");
+  const pinField = document.getElementById("pinField");
 
-  feldName.addEventListener("input", () => {
-    auswahl.name = feldName.value.trim();
-    knopfWeiterAktualisieren();
+  nameField.addEventListener("input", () => {
+    selection.name = nameField.value.trim();
+    updateNextButton();
   });
 
-  feldPin.addEventListener("input", knopfWeiterAktualisieren);
+  pinField.addEventListener("input", updateNextButton);
 
-  // Enter soll weitergehen
-  [feldName, feldPin].forEach((feld) => {
-    feld.addEventListener("keydown", (ereignis) => {
-      if (ereignis.key === "Enter" && weiterErlaubt()) {
-        knopfWeiter.click();
+  // Enter should move on
+  [nameField, pinField].forEach((field) => {
+    field.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && canContinue()) {
+        nextButton.click();
       }
     });
   });
 
-  /* ---------- Zusammenfassung am Ende ---------- */
-  function zusammenfassungBauen() {
-    const box = document.getElementById("zusammenfassung");
-    const zeilen = [
-      ["Sprache", auswahl.spracheName || "keine"],
-      ["Name", auswahl.name || "übersprungen"],
-      ["PIN", auswahl.pinGesetzt ? "gesetzt" : "übersprungen"]
+  /* ---------- summary at the end ---------- */
+  function buildSummary() {
+    const box = document.getElementById("summary");
+    const rows = [
+      ["Language", selection.languageName || "none"],
+      ["Name", selection.name || "skipped"],
+      ["PIN", selection.pinSet ? "set" : "skipped"]
     ];
 
     box.innerHTML = "";
-    zeilen.forEach(([titel, wert]) => {
-      const zeile = document.createElement("div");
-      zeile.className = "z-zeile";
-      zeile.innerHTML = "<span>" + titel + "</span><span>" + wert + "</span>";
-      box.appendChild(zeile);
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "summary-row";
+      row.innerHTML = "<span>" + label + "</span><span>" + value + "</span>";
+      box.appendChild(row);
     });
   }
 
-  /* ---------- Weiter, Später, Zurück ---------- */
-  knopfWeiter.addEventListener("click", () => {
-    if (!weiterErlaubt()) return;
+  /* ---------- continue, later, back ---------- */
+  nextButton.addEventListener("click", () => {
+    if (!canContinue()) return;
 
-    if (aktuell === 2) {
-      auswahl.name = feldName.value.trim();
+    if (currentStep === 2) {
+      selection.name = nameField.value.trim();
     }
 
-    if (aktuell === 3) {
-      // Die PIN wird absichtlich nicht gespeichert. Nur der Vermerk bleibt.
-      auswahl.pinGesetzt = feldPin.value.trim().length > 0;
-      feldPin.value = "";
+    if (currentStep === 3) {
+      // The PIN is deliberately not stored. Only the note remains.
+      selection.pinSet = pinField.value.trim().length > 0;
+      pinField.value = "";
     }
 
-    if (aktuell === letzterSchritt) {
-      abschliessen();
+    if (currentStep === lastStep) {
+      finishSetup();
       return;
     }
 
-    zeigeSchritt(aktuell + 1);
+    showStep(currentStep + 1);
   });
 
-  knopfSpate.addEventListener("click", () => {
-    if (aktuell === 2) {
-      auswahl.name = "";
-      feldName.value = "";
-      zeigeSchritt(3);
+  laterButton.addEventListener("click", () => {
+    if (currentStep === 2) {
+      selection.name = "";
+      nameField.value = "";
+      showStep(3);
       return;
     }
-    if (aktuell === 3) {
-      auswahl.pinGesetzt = false;
-      feldPin.value = "";
-      zeigeSchritt(4);
+    if (currentStep === 3) {
+      selection.pinSet = false;
+      pinField.value = "";
+      showStep(4);
     }
   });
 
-  knopfZurueck.addEventListener("click", () => zeigeSchritt(aktuell - 1));
+  backButton.addEventListener("click", () => showStep(currentStep - 1));
 
-  /* ---------- Abschluss ---------- */
-  function abschliessen() {
-    const konfiguration = {
-      sprache: auswahl.sprache,
-      spracheName: auswahl.spracheName,
-      name: auswahl.name,
-      pinGesetzt: auswahl.pinGesetzt,
-      eingerichtetAm: new Date().toISOString()
+  /* ---------- finish ---------- */
+  function finishSetup() {
+    const config = {
+      language: selection.language,
+      languageName: selection.languageName,
+      name: selection.name,
+      pinSet: selection.pinSet,
+      setUpAt: new Date().toISOString()
     };
 
     try {
-      localStorage.setItem(SPEICHER, JSON.stringify(konfiguration));
-    } catch (fehler) {
-      // Ohne Speicher läuft die Vorschau trotzdem, nur ohne Erinnerung.
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
+    } catch (error) {
+      // Without storage the preview still works, it just forgets.
     }
 
     boot.hidden = true;
-    document.body.classList.add("gestartet");
-    window.wendeKonfigAn(konfiguration);
+    document.body.classList.add("started");
+    window.applyConfig(config);
   }
 
-  /* ---------- Dateien ansehen ---------- */
-  const dateienEbene = document.getElementById("dateienEbene");
-  const dateiListe = document.getElementById("dateiListe");
-  const dateiAnsicht = document.getElementById("dateiAnsicht");
-  const dateiInhalt = document.getElementById("dateiInhalt");
-  const dateiName = document.getElementById("dateiName");
-  const dateiMeta = document.getElementById("dateiMeta");
+  /* ---------- view files ---------- */
+  const filesLayer = document.getElementById("filesLayer");
+  const fileList = document.getElementById("fileList");
+  const fileView = document.getElementById("fileView");
+  const fileContent = document.getElementById("fileContent");
+  const fileName = document.getElementById("fileName");
+  const fileMeta = document.getElementById("fileMeta");
 
-  function groesseText(bytes) {
+  function sizeLabel(bytes) {
     if (bytes < 1024) return bytes + " B";
-    return (bytes / 1024).toFixed(1).replace(".", ",") + " kB";
+    return (bytes / 1024).toFixed(1) + " kB";
   }
 
-  function dateienZeichnen() {
-    const dateien = window.DATEIEN || {};
-    dateiListe.innerHTML = "";
+  function renderFiles() {
+    const files = window.FILES || {};
+    fileList.innerHTML = "";
 
-    const namen = Object.keys(dateien);
-    if (namen.length === 0) {
-      const leer = document.createElement("div");
-      leer.className = "sprache-leer";
-      leer.textContent = "Keine Dateiliste gefunden. Bitte tools/dateien-erzeugen.py ausführen.";
-      dateiListe.appendChild(leer);
+    const names = Object.keys(files);
+    if (names.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-note";
+      empty.textContent = "No file list found. Please run tools/generate-files.py.";
+      fileList.appendChild(empty);
       return;
     }
 
-    namen.forEach((name) => {
-      const datei = dateien[name];
-      const zeile = document.createElement("button");
-      zeile.type = "button";
-      zeile.className = "datei-zeile";
-      zeile.innerHTML =
+    names.forEach((name) => {
+      const file = files[name];
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "file-row";
+      row.innerHTML =
         "<span>" + name + "</span>" +
-        '<span class="datei-meta">' + groesseText(datei.groesse) + "</span>";
+        '<span class="file-meta">' + sizeLabel(file.size) + "</span>";
 
-      zeile.addEventListener("click", () => {
-        dateiName.textContent = name;
-        dateiMeta.textContent = datei.sprache + " · " + groesseText(datei.groesse);
-        dateiInhalt.textContent = datei.inhalt;
-        dateiListe.hidden = true;
-        dateiAnsicht.hidden = false;
-        dateienEbene.scrollTop = 0;
+      row.addEventListener("click", () => {
+        fileName.textContent = name;
+        fileMeta.textContent = file.language + " · " + sizeLabel(file.size);
+        fileContent.textContent = file.content;
+        fileList.hidden = true;
+        fileView.hidden = false;
+        filesLayer.scrollTop = 0;
       });
 
-      dateiListe.appendChild(zeile);
+      fileList.appendChild(row);
     });
   }
 
-  document.getElementById("dateienOeffnen").addEventListener("click", () => {
-    dateienZeichnen();
-    dateiListe.hidden = false;
-    dateiAnsicht.hidden = true;
-    dateienEbene.hidden = false;
+  document.getElementById("openFiles").addEventListener("click", () => {
+    renderFiles();
+    fileList.hidden = false;
+    fileView.hidden = true;
+    filesLayer.hidden = false;
   });
 
-  document.getElementById("dateienZurueck").addEventListener("click", () => {
-    dateienEbene.hidden = true;
+  document.getElementById("filesBack").addEventListener("click", () => {
+    filesLayer.hidden = true;
   });
 
-  document.getElementById("dateiZurueck").addEventListener("click", () => {
-    dateiAnsicht.hidden = true;
-    dateiListe.hidden = false;
+  document.getElementById("fileBack").addEventListener("click", () => {
+    fileView.hidden = true;
+    fileList.hidden = false;
   });
 
-  /* ---------- Start ---------- */
-  // Wartet, bis auch die Startbildschirm-Datei geladen ist.
-  function starten() {
-    let gespeichert = null;
+  /* ---------- start ---------- */
+  // Waits until the home screen file is loaded as well.
+  function start() {
+    let saved = null;
     try {
-      gespeichert = JSON.parse(localStorage.getItem(SPEICHER) || "null");
-    } catch (fehler) {
-      gespeichert = null;
+      saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    } catch (error) {
+      saved = null;
     }
 
-    if (gespeichert) {
+    if (saved) {
       boot.hidden = true;
-      document.body.classList.add("gestartet");
-      window.wendeKonfigAn(gespeichert);
+      document.body.classList.add("started");
+      window.applyConfig(saved);
     } else {
-      // Erststart: Einrichtung zeigen
-      sprachenZeichnen();
-      zeigeSchritt(0);
+      // first start: show the setup
+      renderLanguages();
+      showStep(0);
       boot.hidden = false;
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", starten);
+    document.addEventListener("DOMContentLoaded", start);
   } else {
-    starten();
+    start();
   }
 
-  // Damit die Einstellungen die Einrichtung neu starten können
-  window.einrichtungNeuStarten = function () {
+  // lets the settings restart the setup
+  window.restartSetup = function () {
     try {
-      localStorage.removeItem(SPEICHER);
-    } catch (fehler) {
-      // egal
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (error) {
+      // never mind
     }
     location.reload();
   };
